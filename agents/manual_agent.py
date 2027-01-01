@@ -4,16 +4,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-def multiple(a: int, b: int) -> int:
+def multiply(a: int, b: int) -> int:
+    '''Multiply two integer values'''
     return a * b
 
 def add(a: int, b: int) -> int:
+    '''Add two integer values'''
     return a  + b
 
-llm = ChatOpenAI(model="gpt-5.6-sol")
+llm = ChatOpenAI(model="gpt-5.6-sol").bind_tools(tools=[multiply, add])
 
 response = llm.invoke(
     "Multiply 9 and 2"
 )
 
-print(response.content)
+print(response)
+
