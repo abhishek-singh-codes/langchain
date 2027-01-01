@@ -1,4 +1,6 @@
 from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, ToolMessage
+
 from dotenv import load_dotenv
 
 
@@ -14,9 +16,17 @@ def add(a: int, b: int) -> int:
 
 llm = ChatOpenAI(model="gpt-5.6-sol").bind_tools(tools=[multiply, add])
 
+# Maintain the message history
+messages = [
+    HumanMessage("Multiply 9 and 2")
+]
+
 response = llm.invoke(
-    "Multiply 9 and 2"
+    messages
 )
+
+# store the result of LLM
+messages.append(response)
 
 tool_call = response.tool_calls[0]
 
@@ -29,5 +39,15 @@ if tool_name == "multiply":
 elif tool_name == "add":
     result = add(**tool_arg)
 
-print(result)
+messages.append(
+    ToolMessage(
+        content=str(result),
+        tool_call_id=tool_call["id"]
+    )
+)
+
+final_response = llm.invoke(messages)
+
+print(final_response.content)
+
 
