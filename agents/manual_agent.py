@@ -18,36 +18,37 @@ llm = ChatOpenAI(model="gpt-5.6-sol").bind_tools(tools=[multiply, add])
 
 # Maintain the message history
 messages = [
-    HumanMessage("Multiply 9 and 2")
+    HumanMessage("Multiply 9 and 2, then add 50 to the result. Use tools for both calculations.")
 ]
 
-response = llm.invoke(
-    messages
-)
+# Agent loop 
 
-# store the result of LLM
-messages.append(response)
+while True:
 
-tool_call = response.tool_calls[0]
+    response = llm.invoke(messages)
 
-tool_name = tool_call["name"]
-tool_arg = tool_call["args"]
+    messages.append(response)
 
-if tool_name == "multiply":
-    result = multiply(**tool_arg)
+    #stop this loop if no tool call required 
+    if not response.tool_calls:
+        print(response.content)
+        break
 
-elif tool_name == "add":
-    result = add(**tool_arg)
+    # Ececute all tool calls 
+    for tool_call in response.tool_calls:
 
-messages.append(
-    ToolMessage(
-        content=str(result),
-        tool_call_id=tool_call["id"]
-    )
-)
+        tool_name = tool_call["name"]
+        tool_args = tool_call["args"]
 
-final_response = llm.invoke(messages)
+        if tool_name == "multiply":
+            result = multiply(**tool_args)
 
-print(final_response.content)
+        elif tool_name == "add":
+            result = add(**tool_args)
 
-
+        messages.append(
+            ToolMessage(
+                content= str(result),
+                tool_call_id=tool_call["id"]
+            )
+        )
